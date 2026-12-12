@@ -83,6 +83,6 @@ app.use((error, _request, response, _next) => {
   return response.status(500).json({ error: "The request could not be completed." });
 });
 
-app.listen(port, () => {
-  console.log(`Mekdela ID backend listening on http://localhost:${port}`);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Mekdela ID backend listening on port ${port}`);
 });
