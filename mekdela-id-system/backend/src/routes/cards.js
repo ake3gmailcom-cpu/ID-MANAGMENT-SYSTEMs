@@ -3,6 +3,7 @@ import express from "express";
 import { z } from "zod";
 import QRCode from "qrcode";
 import { pool } from "../config/database.js";
+import { supabase, photoBucket } from "../config/supabase.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { createCardPdf } from "../services/cardPdf.js";
 
@@ -311,7 +312,17 @@ cardsRouter.post(
         WHERE p.id = $1`,
       [card.personId],
     );
-    card.photoPath = photo.rows[0]?.storage_path;
+    if (photo.rows[0]?.storage_path) {
+      const { data, error } = await supabase.storage
+        .from(photoBucket)
+        .download(photo.rows[0].storage_path);
+
+      if (error || !data) {
+        throw new Error("Unable to retrieve cardholder photograph from Supabase.");
+      }
+
+      card.photoBuffer = Buffer.from(await data.arrayBuffer());
+    }
     const verificationUrl = `${process.env.PUBLIC_VERIFY_URL || "http://localhost:5173/verify"}/${parsed.data.token}`;
     const qrBuffer = await QRCode.toBuffer(verificationUrl, { width: 500, margin: 1, errorCorrectionLevel: "H" });
     const settings = await pool.query(
@@ -394,8 +405,8 @@ verificationRouter.get("/:token", async (request, response) => {
     || card.customIdentificationNumber
     || card.card_number;
   const maskedId = identificationNumber.length > 4
-    ? `${identificationNumber.slice(0, 3)}••••${identificationNumber.slice(-2)}`
-    : `${identificationNumber.slice(0, 1)}••••`;
+    ? `${identificationNumber.slice(0, 3)}â€¢â€¢â€¢â€¢${identificationNumber.slice(-2)}`
+    : `${identificationNumber.slice(0, 1)}â€¢â€¢â€¢â€¢`;
   response.json({
     valid,
     status: verificationStatus,
