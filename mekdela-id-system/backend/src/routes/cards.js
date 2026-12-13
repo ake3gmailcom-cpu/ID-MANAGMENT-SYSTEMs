@@ -74,7 +74,7 @@ cardsRouter.post(
       message: "A card must target exactly one student, staff, or custom ID record.",
     });
     const parsed = schema.safeParse(request.body);
-    if (!parsed.success) return response.status(400).json({ error: "Invalid card application." });
+    if (!parsed.success) return response.status(400).json({ error: "Invalid card application.", details: parsed.error.issues.map((issue) => ({ field: issue.path.join("."), message: issue.message })) });
     if (new Date(`${parsed.data.expirationDate}T00:00:00`) < new Date(new Date().toDateString())) {
       return response.status(400).json({ error: "Expiration date must be in the future." });
     }
