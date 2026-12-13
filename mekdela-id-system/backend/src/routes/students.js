@@ -1,4 +1,4 @@
-import express from "express";
+﻿import express from "express";
 import { z } from "zod";
 import { pool } from "../config/database.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
@@ -91,7 +91,7 @@ studentsRouter.post(
         `INSERT INTO people
            (first_name, middle_name, last_name, gender, date_of_birth, email, phone,
             face_search_opt_in, face_search_consent_at, face_search_consent_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $8 THEN NOW() END, CASE WHEN $8 THEN $9 END)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $8 THEN NOW() END, CASE WHEN $8 THEN $9::uuid END)
          RETURNING id`,
         [
           input.firstName,
