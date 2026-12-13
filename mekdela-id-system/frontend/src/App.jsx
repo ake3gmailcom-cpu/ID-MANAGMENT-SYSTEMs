@@ -727,7 +727,7 @@ function RecordsPage({ kind }) {
       }
       const cardInput = {
         personId: saved.record.personId,
-        expirationDate: saved.values.expirationDate,
+        expirationDate: values.expirationDate,
         ...(isStudent ? { studentId: saved.record.id } : { staffId: saved.record.id }),
       };
       const { data: card } = await api.post("/cards", cardInput);
