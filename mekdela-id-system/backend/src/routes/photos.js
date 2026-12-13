@@ -18,7 +18,7 @@ fs.mkdirSync(uploadDirectory, { recursive: true });
 
 const upload = multer({
   dest: uploadDirectory,
-  limits: { fileSize: 2 * 1024 * 1024, files: 1 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (_request, file, callback) => {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
       return callback(new Error("Only JPG, PNG, and WebP photographs are accepted."));
